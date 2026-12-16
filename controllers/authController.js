@@ -1,4 +1,4 @@
-
+const { validateRegistration } = require('../utils/validation');
 const bcrypt = require('bcryptjs');
 const userModel = require('../models/userModel');
 const adminModel = require('../models/adminModel');
@@ -46,21 +46,12 @@ async function signup(req, res) {
   const password = String(req.body.password || '');
   const confirmPassword = String(req.body.confirm_password || '');
 
-  let error = null;
-
-  if (fullName.length < 2 || fullName.length > 100) {
-    error = 'Enter your full name (2 to 100 characters).';
-  } else if (!EMAIL_REGEX.test(email) || email.length > 100) {
-    error = 'Enter a valid email address.';
-  } else if (
-    password.length < 8 ||
-    Buffer.byteLength(password, 'utf8') > 72
-  ) {
-    error =
-      'Your password must be at least 8 characters and no more than 72 bytes.';
-  } else if (password !== confirmPassword) {
-    error = 'The passwords do not match.';
-  }
+    const error = validateRegistration({
+    fullName,
+    email,
+    password,
+    confirmPassword,
+  });
 
   if (error) {
     return res.status(400).render('auth/signup', {
