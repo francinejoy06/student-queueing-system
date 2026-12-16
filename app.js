@@ -44,6 +44,7 @@ app.use('/student', require('./routes/studentRoutes'));
 app.use('/staff', require('./routes/staffRoutes'));
 app.use('/admin', require('./routes/adminRoutes'));
 
-app.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
-});
+// Health check (used by tests and by the deployed site)
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
+
+module.exports = app;
