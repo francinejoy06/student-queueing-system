@@ -1,8 +1,8 @@
-
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
 const session = require('express-session');
+const MySQLStore = require('express-mysql-session')(session);
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -15,12 +15,31 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+const sessionOptions = {
+  host: process.env.DB_HOST || '127.0.0.1',
+  port: Number(process.env.DB_PORT || 3306),
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASSWORD || '',
+  database: process.env.DB_NAME || 'queueing_system',
+  createDatabaseTable: true,
+};
+
+const sessionStore = new MySQLStore(sessionOptions);
+const isProduction = process.env.NODE_ENV === 'production';
+
 app.use(
   session({
-    secret: process.env.SESSION_SECRET,
+    key: 'queueing_sid',
+    secret: process.env.SESSION_SECRET || 'dev-secret-change-me',
+    store: sessionStore,
     resave: false,
     saveUninitialized: false,
-    cookie: { httpOnly: true, sameSite: 'lax' },
+    cookie: {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: isProduction,
+      maxAge: 1000 * 60 * 60 * 24,
+    },
   })
 );
 
