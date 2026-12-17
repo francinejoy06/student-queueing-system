@@ -27,6 +27,13 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+const useDbSsl =
+  process.env.DB_SSL === 'true' ||
+  (isProduction &&
+    process.env.DB_HOST &&
+    process.env.DB_HOST !== '127.0.0.1' &&
+    process.env.DB_HOST !== 'localhost');
+
 const sessionOptions = {
   host: process.env.DB_HOST || '127.0.0.1',
   port: Number(process.env.DB_PORT || 3306),
@@ -34,6 +41,7 @@ const sessionOptions = {
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'queueing_system',
   createDatabaseTable: true,
+  ...(useDbSsl ? { ssl: { rejectUnauthorized: false } } : {}),
 };
 
 const sessionStore = new MySQLStore(sessionOptions);
