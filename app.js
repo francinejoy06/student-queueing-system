@@ -19,6 +19,9 @@ app.use(
   })
 );
 
+// Health check (placed before session middleware so health stays reachable)
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
+
 // View engine
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -41,7 +44,14 @@ const sessionOptions = {
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'queueing_system',
   createDatabaseTable: true,
-  ...(useDbSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+  connectTimeout: 10000,
+  ...(useDbSsl
+    ? {
+        ssl: {
+          rejectUnauthorized: false,
+        },
+      }
+    : {}),
 };
 
 const sessionStore = new MySQLStore(sessionOptions);
@@ -81,8 +91,5 @@ app.use('/', require('./routes/authRoutes'));
 app.use('/student', require('./routes/studentRoutes'));
 app.use('/staff', require('./routes/staffRoutes'));
 app.use('/admin', require('./routes/adminRoutes'));
-
-// Health check (used by tests and by the deployed site)
-app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
 module.exports = app;
