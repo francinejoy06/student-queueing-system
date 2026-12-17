@@ -1,11 +1,23 @@
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
+const helmet = require('helmet');
 const session = require('express-session');
 const MySQLStore = require('express-mysql-session')(session);
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const isProduction = process.env.NODE_ENV === 'production';
+
+if (isProduction) {
+  app.set('trust proxy', 1);
+}
+
+// Security headers
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+  })
+);
 
 // View engine
 app.set('view engine', 'ejs');
@@ -25,7 +37,6 @@ const sessionOptions = {
 };
 
 const sessionStore = new MySQLStore(sessionOptions);
-const isProduction = process.env.NODE_ENV === 'production';
 
 app.use(
   session({
