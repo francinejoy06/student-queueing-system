@@ -37,6 +37,12 @@ const useDbSsl =
     process.env.DB_HOST !== '127.0.0.1' &&
     process.env.DB_HOST !== 'localhost');
 
+const sslConfig = useDbSsl
+  ? {
+      rejectUnauthorized: false,
+    }
+  : undefined;
+
 const sessionOptions = {
   host: process.env.DB_HOST || '127.0.0.1',
   port: Number(process.env.DB_PORT || 3306),
@@ -45,13 +51,7 @@ const sessionOptions = {
   database: process.env.DB_NAME || 'queueing_system',
   createDatabaseTable: true,
   connectTimeout: 10000,
-  ...(useDbSsl
-    ? {
-        ssl: {
-          rejectUnauthorized: false,
-        },
-      }
-    : {}),
+  ...(sslConfig ? { ssl: sslConfig } : {}),
 };
 
 const sessionStore = new MySQLStore(sessionOptions);
