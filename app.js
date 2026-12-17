@@ -3,6 +3,7 @@ require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
 const helmet = require('helmet');
 const session = require('express-session');
+const mysql = require('mysql2/promise');
 const MySQLStore = require('express-mysql-session')(session);
 
 const app = express();
@@ -31,30 +32,30 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 const useDbSsl =
-  process.env.DB_SSL === 'true' ||
+  String(process.env.DB_SSL || '').toLowerCase() === 'true' ||
   (isProduction &&
     process.env.DB_HOST &&
     process.env.DB_HOST !== '127.0.0.1' &&
     process.env.DB_HOST !== 'localhost');
 
-const sslConfig = useDbSsl
-  ? {
-      rejectUnauthorized: false,
-    }
-  : undefined;
-
-const sessionOptions = {
+const sessionPool = mysql.createPool({
   host: process.env.DB_HOST || '127.0.0.1',
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'queueing_system',
-  createDatabaseTable: true,
+  waitForConnections: true,
+  connectionLimit: 5,
   connectTimeout: 10000,
-  ...(sslConfig ? { ssl: sslConfig } : {}),
-};
+  ...(useDbSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+});
 
-const sessionStore = new MySQLStore(sessionOptions);
+const sessionStore = new MySQLStore(
+  {
+    createDatabaseTable: true,
+  },
+  sessionPool
+);
 
 app.use(
   session({
