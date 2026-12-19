@@ -2,13 +2,13 @@
 
 ## 1. Project Description
 
-The Student Queueing System is a web-based application designed to help schools manage student queues and organize queue-related transactions. It provides different access levels for students, staff, and administrators.
+The Student Queueing System is a web-based application that helps schools manage student queues. Students request queue tickets for school offices, staff manage the queue of their own office, and administrators manage offices and staff assignments. Each role has its own access level.
 
 ## 2. Team Members
 
-1. Abanes Francine Joy
-2. Dimacali Edgardo
-3. Tominio Angel
+1. Abanes, Francine Joy
+2. Dimacali, Edgardo
+3. Tominio, Angel
 
 ## 3. Assigned System
 
@@ -18,32 +18,60 @@ The system manages student queue tickets and provides different functions based 
 
 ## 4. Features
 
-- User registration and login
+- User registration and login for students and staff
+- Staff registration requires a registration code and the selection of an assigned office
 - Password hashing using `bcryptjs`
-- Session management
+- Session management and logout with MySQL/TiDB session store (`express-mysql-session`)
 - Role-based access for students, staff, and administrators
+- Health check endpoint (`/health`) for deployment monitoring
 - Student dashboard and queue ticket requests
-- Staff dashboard and queue management
-- Office management
-- User management for administrators
-
-*Note: Verify each feature in the running application before presenting it as fully implemented.*
+- Students can edit the purpose of their own ticket or cancel it, only while the ticket is `waiting`
+- Separate ticket numbering for each office, with its own letter prefix (R for Registrar, C for Cashier, G for Guidance Office, L for Library, A for Admission Office), tracked in `office_ticket_counters`
+- Staff dashboard showing the queue of the staff member's assigned office (call next, complete, skip)
+- Staff can edit the purpose of a ticket, but only for tickets of their own office
+- Administrator office management (add offices)
+- Administrator user management: assign or move a staff member to a different office, and delete users who have no tickets
+- Input validation with error messages on all forms
 
 ## 5. Technologies
 
 - Node.js
 - Express.js
 - EJS
-- MySQL
+- MySQL / TiDB Cloud (`mysql2/promise`)
+- `express-session`
+- `express-mysql-session`
+- `helmet`
+- `bcryptjs`
+- `dotenv`
 - HTML and CSS
-- bcryptjs
-- express-session
-- dotenv
 - Git and GitHub
 
-## 6. Installation
+## 6. Live Cloud Deployment
 
-1. Install Node.js, npm, and MySQL Server.
+- **Web Service (Render):** https://student-queueing-system.onrender.com
+- **Health Endpoint:** https://student-queueing-system.onrender.com/health
+- **Database:** TiDB Cloud Serverless / Starter (`test` database over TLS)
+
+### Render Environment Variables (Do Not Commit Secrets)
+
+Set these in Render's Environment settings:
+
+```env
+NODE_ENV=production
+DB_HOST=<tidb-cloud-host>
+DB_PORT=4000
+DB_USER=<tidb-cloud-username>
+DB_PASSWORD=<tidb-cloud-password>
+DB_NAME=test
+DB_SSL=true
+SESSION_SECRET=<strong-random-secret>
+STAFF_REGISTRATION_CODE=<staff-registration-code>
+```
+
+## 7. Local Installation
+
+1. Install Node.js, npm, and MySQL Server (for example through XAMPP).
 2. Clone the repository:
 
    ```bash
@@ -57,48 +85,50 @@ The system manages student queue tickets and provides different functions based 
    npm install
    ```
 
-## 7. Configuration
+## 8. Configuration
 
 1. Create a `.env` file in the project root using `.env.example` as a guide.
 2. Configure the environment variables according to your local setup. For example:
 
    ```env
+   NODE_ENV=development
    PORT=3000
-   DB_HOST=localhost
+
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
    DB_USER=root
    DB_PASSWORD=
    DB_NAME=queueing_system
-   SESSION_SECRET=your_local_session_secret
+
+   SESSION_SECRET=change-this-to-a-random-secret
+   STAFF_REGISTRATION_CODE=change-this-staff-code
    ```
 
-3. Replace the example values with the correct settings for your environment. Use a strong, private session secret.
-4. Do not upload your actual `.env` file or private credentials to GitHub.
+3. `DB_NAME` must match the database name created by `db/schema.sql` locally (or `test` on TiDB Cloud).
+4. `STAFF_REGISTRATION_CODE` is the code a person must enter to register as staff.
+5. Use a strong, private session secret.
+6. Do not upload your actual `.env` file or private credentials to GitHub.
 
-## 8. Database Setup
+## 9. Database Setup
 
-1. Start MySQL using your local database tool, such as XAMPP.
-2. Open phpMyAdmin or another MySQL client.
+1. Start MySQL using your local database tool, such as XAMPP (or use your TiDB Cloud cluster for cloud deployment).
+2. Open phpMyAdmin or another MySQL client (or TiDB Cloud SQL Editor).
 3. Import or execute the `db/schema.sql` file.
+4. Make sure the database settings in your `.env` file (or Render environment variables) match your database configuration.
 
-The schema creates the `queueing_system` database and the following tables:
+The schema creates the database and the following tables:
 
-- `users` — stores user account details, password hashes, and roles.
-- `offices` — stores office records.
-- `queue_tickets` — stores student queue tickets and their statuses.
+- `users`: user accounts, password hashes, roles, and the assigned office of staff members (`office_id`).
+- `offices`: office records, with an `is_active` flag.
+- `office_ticket_counters`: the last ticket number used by each office. Each office has its own row, so numbering is separate per office.
+- `queue_tickets`: student queue tickets and their statuses (`waiting`, `serving`, `completed`, `skipped`, `cancelled`). A cancelled ticket keeps its record with the status `cancelled`.
 
-The schema also inserts four default offices:
+Default offices: Registrar, Cashier, Guidance Office, Library. Administrators can add more offices (for example, the Admission Office) from the admin pages.
 
-- Registrar
-- Cashier
-- Guidance Office
-- Library
-
-4. Make sure the database settings in your `.env` file match your MySQL configuration.
-
-## 9. How to Run
+## 10. How to Run
 
 1. Open a terminal in the project folder.
-2. Make sure MySQL is running and the database is configured.
+2. Make sure MySQL (or TiDB Cloud) is running and the database is configured.
 3. Run the seed script to create the sample accounts:
 
    ```bash
@@ -108,28 +138,31 @@ The schema also inserts four default offices:
 4. Start the application:
 
    ```bash
-   node app.js
+   npm start
    ```
 
-5. Open the application in your browser:
+5. Open the application in your browser: http://localhost:3000 (or https://student-queueing-system.onrender.com for the live Render deployment)
 
-   http://localhost:3000
+## 11. User Accounts
 
-## 10. User Accounts
-
-Run `node scripts/seed.js` to create the following sample accounts.
+Sample accounts are created by `node scripts/seed.js`:
 
 | Role | Email | Sample Password |
 |---|---|---|
 | Administrator | admin@school.edu | `Admin123!` |
-| Staff | staff@school.edu | `Staff123!` |
 | Student | student@school.edu | `Student123!` |
+
+**Registration and permissions:**
+
+- **Students** register from the registration page. They can request queue tickets, view their own tickets, and edit the purpose or cancel their own ticket only while it is `waiting`. They cannot change tickets that are `serving`, `completed`, or `skipped`.
+- **Staff** register from the staff registration page. They must enter the staff registration code and choose the office they are assigned to. They manage only the queue of that office: they can call the next ticket, mark a ticket as completed or skipped, and edit the purpose of tickets of their own office. They cannot manage tickets of another office and cannot edit user accounts.
+- **Administrators** are created by the seed script. They can add offices, assign or move a staff member to another office, and delete users who have no tickets. A student who already has tickets cannot be deleted. They cannot add users or edit user details such as name and role.
 
 **Reminder:** These sample credentials are for development and testing only. Do not use them for real accounts or production deployment.
 
 The seed script uses `bcryptjs` to hash passwords before storing them in the database. Existing accounts with the same email may not be updated when the script runs again.
 
-## 11. Project Structure
+## 12. Project Structure
 
 ```text
 student-queueing-system/
@@ -143,8 +176,8 @@ student-queueing-system/
 ├── db/
 │   └── schema.sql
 ├── docs/
+│   ├── requirements.md
 │   └── test-plan.md
-│   └── requirements.md
 ├── middleware/
 │   └── auth.js
 ├── models/
@@ -156,7 +189,6 @@ student-queueing-system/
 │       └── app.css
 ├── routes/
 │   ├── adminRoutes.js
-│   ├── auth.js
 │   ├── authRoutes.js
 │   ├── staffRoutes.js
 │   └── studentRoutes.js
@@ -177,20 +209,25 @@ student-queueing-system/
 └── README.md
 ```
 
-*Note: The project structure above should match the actual files and folders in the repository. Update it if anything is missing or named differently.*
 
-## 12. Known Limitations
 
-The system is intended for development and testing. Any incomplete features, known bugs, or untested functions should be documented here after verification by the team.
+## 13. Known Limitations
 
-## 13. AI Assistance Disclosure
+- Administrators cannot add or edit users. They can only move a staff member to another office or delete a user.
+- A student who already has queue tickets cannot be deleted by an administrator because the tickets must stay in the database. There is no option to archive or deactivate such accounts.
+- A ticket can only be edited or cancelled while it is `waiting`. Once it is `serving`, `completed`, or `skipped`, the student cannot change it.
+- Staff registration is protected only by a shared registration code. There is no individual approval step from an administrator.
+- Administrator accounts can only be created by the seed script.
+- There is no password reset or change password feature.
 
-AI tools were used to assist with documentation and development guidance. The team is responsible for reviewing the code, testing the application, and verifying the accuracy of the documentation.
+## 14. AI Assistance Disclosure
 
-## 14. License
+AI tools were used in this project for step-by-step development guidance, code drafts, documentation drafts, and test plan and code review suggestions. The team is responsible for reviewing, testing, and being able to explain all the code and documentation.
+
+## 15. License
 
 This project is licensed under the MIT License. See the `LICENSE` file for details.
 
-## Known Issues and Future Improvements
+## 16. Known Issues and Future Improvements
 
 - **Admin Dashboard Design:** During the Round 1 critique, feedback suggested improving the visual consistency of the Admin Dashboard compared to the Student and Staff dashboards. The team decided not to implement this change during Round 2 to avoid unnecessary changes to existing working features. See [Issue #31](https://github.com/francinejoy06/student-queueing-system/issues/31).

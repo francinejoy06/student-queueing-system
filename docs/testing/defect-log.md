@@ -29,3 +29,9 @@
 | Defect ID | Description | Severity | Priority | Status |
 |---|---|---|---|---|
 | No confirmed defects yet | No defects have been confirmed during the recorded tests. | N/A | N/A | No confirmed defects |
+
+## 4. Round 2 Defect Review
+
+The team reviewed the existing defect log for Round 2 Development. No confirmed Critical or P1 defects were recorded in the available manual testing results. Therefore, no Critical or P1 defect fixes were required based on this log.
+
+The team will continue monitoring the system during UAT and record any newly discovered defects or enhancements.
