@@ -190,3 +190,7 @@ AI tools were used to assist with documentation and development guidance. The te
 ## 14. License
 
 This project is licensed under the MIT License. See the `LICENSE` file for details.
+
+## Known Issues and Future Improvements
+
+- **Admin Dashboard Design:** During the Round 1 critique, feedback suggested improving the visual consistency of the Admin Dashboard compared to the Student and Staff dashboards. The team decided not to implement this change during Round 2 to avoid unnecessary changes to existing working features. See [Issue #31](https://github.com/francinejoy06/student-queueing-system/issues/31).
