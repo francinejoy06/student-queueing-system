@@ -209,20 +209,25 @@ student-queueing-system/
 └── README.md
 ```
 
+
+
 ## 13. Known Limitations
 
 - Administrators cannot add or edit users. They can only move a staff member to another office or delete a user.
-- A student who already has queue tickets cannot be deleted by an administrator, because the tickets must stay in the database. There is no option to archive or deactivate such accounts.
+- A student who already has queue tickets cannot be deleted by an administrator because the tickets must stay in the database. There is no option to archive or deactivate such accounts.
 - A ticket can only be edited or cancelled while it is `waiting`. Once it is `serving`, `completed`, or `skipped`, the student cannot change it.
 - Staff registration is protected only by a shared registration code. There is no individual approval step from an administrator.
 - Administrator accounts can only be created by the seed script.
 - There is no password reset or change password feature.
-- Testing was done manually using the test plan in `docs/test-plan.md`. There are no automated tests.
 
 ## 14. AI Assistance Disclosure
 
-AI tools were used in this project. Claude (Anthropic) was used for step-by-step development guidance, code drafts, documentation drafts, and test plan and code review suggestions. The team is responsible for reviewing, testing, and being able to explain all the code and documentation.
+AI tools were used in this project for step-by-step development guidance, code drafts, documentation drafts, and test plan and code review suggestions. The team is responsible for reviewing, testing, and being able to explain all the code and documentation.
 
 ## 15. License
 
 This project is licensed under the MIT License. See the `LICENSE` file for details.
+
+## 16. Known Issues and Future Improvements
+
+- **Admin Dashboard Design:** During the Round 1 critique, feedback suggested improving the visual consistency of the Admin Dashboard compared to the Student and Staff dashboards. The team decided not to implement this change during Round 2 to avoid unnecessary changes to existing working features. See [Issue #31](https://github.com/francinejoy06/student-queueing-system/issues/31).
