@@ -1,4 +1,3 @@
-
 const pool = require('../config/db');
 
 // ---------- OFFICES ----------
@@ -169,23 +168,7 @@ async function createTicket({ studentId, officeId, purpose }) {
   try {
     await connection.beginTransaction();
 
-    // Lock this office's counter so simultaneous requests
-    // cannot receive the same number.
-    const [counterRows] = await connection.query(
-      `SELECT last_number
-       FROM office_ticket_counters
-       WHERE office_id = ?
-       FOR UPDATE`,
-      [officeId]
-    );
-
-    if (counterRows.length === 0) {
-      throw new Error('Ticket counter not found for this office.');
-    }
-
-    const nextNumber = Number(counterRows[0].last_number) + 1;
-
-    // Get the office name to create its ticket prefix.
+    // Get the office name to ensure the office exists and is active.
     const [officeRows] = await connection.query(
       'SELECT name FROM offices WHERE id = ? AND is_active = TRUE',
       [officeId]
@@ -203,12 +186,37 @@ async function createTicket({ studentId, officeId, purpose }) {
       'Admission Office': 'A',
     };
 
-    const prefix = prefixMap[officeRows[0].name];
+    const officeName = String(officeRows[0].name || '').trim();
+    const prefix =
+      prefixMap[officeName] ||
+      (officeName.charAt(0) ? officeName.charAt(0).toUpperCase() : null);
 
     if (!prefix) {
       throw new Error('No ticket prefix configured for this office.');
     }
 
+    // Ensure a counter row exists for this office before locking it.
+    await connection.query(
+      `INSERT IGNORE INTO office_ticket_counters (office_id, last_number)
+       VALUES (?, 0)`,
+      [officeId]
+    );
+
+    // Lock this office's counter so simultaneous requests
+    // cannot receive the same number.
+    const [counterRows] = await connection.query(
+      `SELECT last_number
+       FROM office_ticket_counters
+       WHERE office_id = ?
+       FOR UPDATE`,
+      [officeId]
+    );
+
+    if (counterRows.length === 0) {
+      throw new Error('Ticket counter not found for this office.');
+    }
+
+    const nextNumber = Number(counterRows[0].last_number) + 1;
     const ticketNumber =
       `${prefix}-${String(nextNumber).padStart(3, '0')}`;
 
