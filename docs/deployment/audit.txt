@@ -1,0 +1,23 @@
+FINAL LABORATORY 1.3 - SECURITY, CONFIGURATION, AND REPO AUDIT
+Application: Student Queueing System (QueueDesk)
+Live URL: https://student-queueing-system.onrender.com
+Database: TiDB Cloud Starter (test database over TLS, DB_PORT=4000, DB_SSL=true)
+Audit Date: 2026-12-20
+
+[ENV & SECRETS CHECK]
+- Port binding: Reads from process.env.PORT (no hardcoded production port).
+- .env: Excluded from Git tracking; holds runtime secrets (DB password, session secret, staff registration code).
+- .env.example: Contains key names and safe placeholders only (no live credentials).
+- Credential rotation note: Confirm no real DB passwords or tokens exist in commit history; rotate immediately if ever exposed.
+
+[SESSION & TRANSPORT CHECK]
+- TLS enabled for TiDB Cloud connection (DB_SSL=true).
+- Session persistence: Verify database-backed session store is active in production (avoid memory-only store on Render spin-down).
+
+[APPLICATION & DATA HYGIENE CHECK]
+- models/queueModel.js: Updated createTicket() to auto-initialize missing office_ticket_counters rows via INSERT IGNORE inside a transaction before locking with FOR UPDATE.
+- docs/deployment/user-guide.md: Task-based screenshots (01-login.png through 12-admin-delete-user.png) use invented data only; crop/remove any real student or user rows before final grading.
+
+[OPEN ITEMS BEFORE FINAL SUBMISSION]
+- Confirm clean-clone test record is signed by another group and key questions are written back into README.md.
+- Verify all image links under docs/deployment/images/ resolve cleanly.
