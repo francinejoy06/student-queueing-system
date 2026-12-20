@@ -12,7 +12,7 @@ This guide explains how to complete core tasks in the Student Queueing System by
 3. Click the **Password** field and enter your account password.
 4. Click **Log In**.
 
-*Screenshot placeholder (invented data): Login form showing `alex.rivera.demo@school.edu`, masked password, and the **Log In** button.*
+![Login form with invented student email](images/01-login.png)
 
 **Expected result:** You sign in successfully and redirect to the dashboard matching your role (`student`, `staff`, or `admin`).
 
@@ -25,7 +25,7 @@ This guide explains how to complete core tasks in the Student Queueing System by
 4. Click **Password** and **Confirm Password**, then enter a matching password.
 5. Click **Create Account** (or **Register**).
 
-*Screenshot placeholder (invented data): Student registration form filled with `Alex Rivera Demo` and `alex.rivera.demo@school.edu`.*
+![Student registration form with invented data](images/02-register-student.png)
 
 **Expected result:** The system creates the student account, hashes the password, and opens the student view or login prompt without errors.
 
@@ -40,7 +40,7 @@ This guide explains how to complete core tasks in the Student Queueing System by
 6. Click **Password** and **Confirm Password**, then enter a matching password.
 7. Click **Register Staff** (or **Create Account**).
 
-*Screenshot placeholder (invented data): Staff registration form showing `Jordan Santos Demo`, office `Registrar`, and a staff registration code.*
+![Staff registration form with invented data](images/03-register-staff.png)
 
 **Expected result:** The system creates the staff account assigned to the selected office and allows you to access that office's queue after logging in.
 
@@ -54,7 +54,7 @@ This guide explains how to complete core tasks in the Student Queueing System by
 3. Click **Purpose** and enter a sample reason such as `Request transcript of records (sample)`.
 4. Click **Submit Ticket** (or **Request Ticket**).
 
-*Screenshot placeholder (invented data): Ticket request form for `Registrar` with purpose `Request transcript of records (sample)`.*
+![Student ticket request form with invented data](images/04-student-request-ticket.png)
 
 **Expected result:** A new ticket appears in your ticket list with a letter-prefixed ticket code (such as `R-001` or `R-1`) and status `waiting`.
 
@@ -66,7 +66,7 @@ This guide explains how to complete core tasks in the Student Queueing System by
 3. Click **Purpose** and update the text to `Update contact details (sample)`.
 4. Click **Save Changes** (or **Update Purpose**).
 
-*Screenshot placeholder (invented data): Edit purpose form for a `waiting` ticket updated to `Update contact details (sample)`.*
+![Edit purpose form for a waiting ticket](images/05-student-edit-purpose.png)
 
 **Expected result:** The ticket shows the updated purpose while keeping its ticket code and `waiting` status.
 
@@ -77,7 +77,7 @@ This guide explains how to complete core tasks in the Student Queueing System by
 2. Click **Cancel** (or **Cancel Ticket**) next to that ticket.
 3. Click **Confirm** if a confirmation prompt appears.
 
-*Screenshot placeholder (invented data): Student ticket list showing a cancelled ticket with status `cancelled`.*
+![Student ticket list showing a cancelled ticket](images/06-student-cancel-ticket.png)
 
 **Expected result:** The ticket status changes to `cancelled` and remains visible in your history without removing the record.
 
@@ -89,7 +89,7 @@ This guide explains how to complete core tasks in the Student Queueing System by
 1. Open the staff dashboard for your assigned office.
 2. Click **Call Next** on the queue controls.
 
-*Screenshot placeholder (invented data): Staff queue view showing a ticket moved to `serving` status after clicking **Call Next**.*
+![Staff queue showing a ticket in serving status](images/07-staff-call-next.png)
 
 **Expected result:** The earliest `waiting` ticket for your assigned office changes to `serving` so you can assist the student.
 
@@ -99,7 +99,7 @@ This guide explains how to complete core tasks in the Student Queueing System by
 1. Locate the active or target ticket in your office's queue list.
 2. Click **Complete** if finished, or click **Skip** if the student does not respond.
 
-*Screenshot placeholder (invented data): Staff queue showing updated ticket statuses (`completed` and `skipped`).*
+![Staff queue showing completed or skipped ticket](images/08-staff-complete-skip.png)
 
 **Expected result:** The ticket status updates to `completed` or `skipped`, and it no longer remains an active `serving` ticket.
 
@@ -111,7 +111,7 @@ This guide explains how to complete core tasks in the Student Queueing System by
 3. Click **Purpose** and enter an updated note such as `Clearance sign-off (sample)`.
 4. Click **Save** (or **Update Purpose**).
 
-*Screenshot placeholder (invented data): Staff purpose editor showing `Clearance sign-off (sample)` for a ticket in the assigned office.*
+![Staff purpose editor for assigned office ticket](images/09-staff-edit-purpose.png)
 
 **Expected result:** The ticket displays the revised purpose while staying inside your assigned office's queue.
 
@@ -125,7 +125,7 @@ This guide explains how to complete core tasks in the Student Queueing System by
 3. Click **Prefix** (or **Ticket Prefix**) and enter a unique prefix such as `A`.
 4. Click **Add Office** (or **Save Office**).
 
-*Screenshot placeholder (invented data): Admin office form with `Admission Office` and prefix `A`.*
+![Admin office form with invented office details](images/10-admin-add-office.png)
 
 **Expected result:** The new active office appears in the office list and its ticket counter starts separately from other offices.
 
@@ -137,7 +137,7 @@ This guide explains how to complete core tasks in the Student Queueing System by
 3. Click the **Office** dropdown next to that staff member and choose a new office (such as `Cashier`).
 4. Click **Update** (or **Save**).
 
-*Screenshot placeholder (invented data): Admin user table showing `Jordan Santos Demo` reassigned to `Cashier`.*
+![Admin user table showing staff office assignment](images/11-admin-reassign-staff.png)
 
 **Expected result:** The staff member's assigned office updates to the selected office, and their staff dashboard shows that office's queue.
 
@@ -148,7 +148,7 @@ This guide explains how to complete core tasks in the Student Queueing System by
 2. Locate a user who has no queue tickets.
 3. Click **Delete** next to that user and confirm if prompted.
 
-*Screenshot placeholder (invented data): Admin user list after deleting a user account that had no tickets.*
+![Admin user list after deleting a ticketless user](images/12-admin-delete-user.png)
 
 **Expected result:** The user account is removed from the list; if a student already has tickets, the system blocks deletion to preserve ticket history.
 
