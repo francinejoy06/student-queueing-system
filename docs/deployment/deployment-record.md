@@ -2,7 +2,7 @@
 
 DEPLOYMENT  1
 Date        December 17, 2026, 10:06 PM PST   By   Abanes, Francine Joy; Dimacali, Edgardo; Tominio, Angel
-Commit      <latest-live-commit-hash> (feat/lab-1-3-deployment / main)
+Commit      <Commit      2d4e7d2 (main)>(feat/lab-1-3-deployment / main)
 Target      Render / student-queueing-system (connected to TiDB Cloud Serverless test DB)
 Changes     Configured environment-based settings, helmet security headers, trust proxy, production cookies, SSL-enabled MySQL/TiDB session store (express-mysql-session), /health endpoint, and documentation
 Schema      applied db/schema.sql (and ran scripts/seed.js)
